@@ -1,0 +1,18 @@
+{
+  "values": [
+    "minecraft:marker",
+    "minecraft:interaction",
+    "minecraft:block_display",
+    "minecraft:item_display",
+    "minecraft:text_display",
+    "minecraft:armor_stand",
+    "minecraft:item_frame",
+    "minecraft:glow_item_frame",
+    "minecraft:painting",
+    "minecraft:experience_orb",
+    "minecraft:falling_block",
+    "minecraft:lightning_bolt",
+    "minecraft:area_effect_cloud",
+    "#minecraft:impact_projectiles"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:player_interacted_with_entity",
+      "conditions": {
+        "item": {
+          "items": "#nullhaven:teleport_tools",
+          "predicates": {
+            "minecraft:custom_data": {
+              "nullhaven_wand": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "nullhaven:wand/on_entity"
+  }
+}
