@@ -46,7 +46,7 @@ Hold the `Null Wand` to use the following interactions:
 
 | Target | Action | Effect |
 | --- | --- | --- |
-| **Teleport Self** | Sneak + Right-click (air or block) | Saves your current location as a memory anchor and teleports you to Nullhaven `(0.5, 66, 0.5)` (above a 16×16 invisible barrier platform at Y=64, with an open interior to build in). Using it again inside Nullhaven returns you to your anchor. |
+| **Teleport Self** | Sneak + Right-click (air or block) | Saves your current location as a memory anchor and teleports you to Nullhaven `(3.5, 66, 3.5)` (above a 16×16 invisible barrier platform spanning `(0, 64, 0)` to `(15, 64, 15)`). Using it again inside Nullhaven returns you to your anchor. |
 | **Teleport Mob / Item** | Sneak + Right-click target entity | If you are looking at a mob or dropped item within 6 blocks, it is sent to Nullhaven instead of teleporting you. Using it on an entity inside Nullhaven sends it back to **your current memory anchor**. |
 | **Create Portal** | Right-click a **Light Weighted Pressure Plate** with the wand | Activates the pressure plate as a Nullhaven portal, spawning a bound Marker entity and golden particles. |
 | **Toggle Enchantment** | Right-click with `Null Wand` (not sneaking) | Switches between Fortune and Silk Touch modes. |
@@ -110,4 +110,4 @@ nullhaven/
 ## 6. Troubleshooting & Uninstallation
 
 * **Uninstall**: Remove the datapack from the `datapacks` folder (or run `/function` cleanup commands first). Portal Marker entities in Nullhaven automatically clean themselves up when their pressure plate is missing.
-* **Reset Platform**: To regenerate the initial 16×16 barrier platform (at Y=64), run `/fill -8 64 -8 7 64 7 barrier` inside Nullhaven.
+* **Reset Platform**: To regenerate the initial 16×16 barrier platform (from `(0, 64, 0)` to `(15, 64, 15)`), run `/fill 0 64 0 15 64 15 barrier` inside Nullhaven.

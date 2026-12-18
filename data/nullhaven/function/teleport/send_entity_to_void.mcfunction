@@ -7,14 +7,14 @@ execute unless data entity @s data.nullhaven_anchor.Dimension run data modify en
 data modify entity @s data.nullhaven_anchor.Pos set from entity @s Pos
 
 # Ensure spawn chunks are loading before the async cross-dimension teleport
-execute in nullhaven:void unless loaded 0 64 0 run forceload add -1 -1 0 0
-execute in nullhaven:void run tp @s 0.5 66 0.5
+execute in nullhaven:void unless loaded 0 64 0 run forceload add 0 0
+execute in nullhaven:void run tp @s 3.5 66 3.5
 
 function nullhaven:teleport/ensure_platform
-execute in nullhaven:void if entity @e[type=marker,tag=nullhaven.portal,distance=..1.2] run tp @s 3.5 66 3.5
+execute in nullhaven:void if entity @e[type=marker,tag=nullhaven.portal,distance=..1.2] run tp @s 12.5 66 12.5
 
 scoreboard players set @s nullhaven.cd 60
-particle minecraft:reverse_portal 0.5 67 0.5 0.2 0.3 0.2 0.05 20 force
+particle minecraft:reverse_portal 3.5 67 3.5 0.2 0.3 0.2 0.05 20 force
 playsound minecraft:entity.enderman.teleport player @a[distance=..16] ~ ~ ~ 0.8 1.2
 title @a[distance=..10] actionbar {"text":"Sent target entity to Nullhaven","color":"light_purple"}
 return 1
