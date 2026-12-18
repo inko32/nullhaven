@@ -50,6 +50,7 @@ Hold the `Null Wand` to use the following interactions:
 | **Teleport Mob / Item** | Sneak + Right-click target entity | If you are looking at a mob or dropped item within 6 blocks, it is sent to Nullhaven instead of teleporting you. Using it on an entity inside Nullhaven sends it back to **your current memory anchor**. |
 | **Create Portal** | Right-click a **Light Weighted Pressure Plate** with the wand | Activates the pressure plate as a Nullhaven portal, spawning a bound Marker entity and golden particles. |
 | **Toggle Enchantment** | Right-click with `Null Wand` (not sneaking) | Switches between Fortune and Silk Touch modes. |
+| **Void Blessing** | Right-click while airborne after jumping from the ground (not sneaking) | Grants 8 minutes of Night Vision and Regeneration V. Does not trigger from creative flight, elytra gliding, swimming, or simply walking off a ledge. |
 | **Use Portal** | Step onto an activated pressure plate (player, mob, or item) | Automatically triggers cross-dimensional teleportation (does not re-trigger until you step off the portal). |
 | **Remove Portal** | Break or mine the pressure plate | Automatically removes the bound Marker entity and particle effects. |
 
@@ -102,6 +103,7 @@ nullhaven/
 2. **Macro Parameters**: Because macro arguments serialize NBT `double` values with a `d` suffix (e.g., `100.5d`), anchor return coordinates are converted to integer block coordinates and teleported to the block center (`+0.5`).
 3. **Entity Custom Data**: In 26.x, the entity serialization key is lowercase `data` (formerly `CustomData`), used to store round-trip anchors for mobs and items.
 4. **Sneak Detection**: Uses `entity_properties` under `minecraft:type_specific/player -> input -> sneak`.
+5. **Jump Detection**: `tick` detects a ground-initiated jump (`flags.is_on_ground=true` and `input.jump=true`, excluding flying/swimming) and opens a 20-tick grace window; at right-click, `flags` excludes `is_flying` / `is_fall_flying` / `is_swimming` so only actual jumps trigger the buffs.
 
 ---
 

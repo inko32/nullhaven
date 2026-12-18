@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:entity_properties",
+  "entity": "this",
+  "predicate": {
+    "minecraft:flags": {
+      "is_on_ground": true,
+      "is_flying": false,
+      "is_swimming": false,
+      "is_in_water": false
+    },
+    "minecraft:type_specific/player": {
+      "input": {
+        "jump": true
+      }
+    }
+  }
+}
