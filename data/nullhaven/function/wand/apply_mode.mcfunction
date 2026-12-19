@@ -1,0 +1,14 @@
+# Applies mode_edit {enchantments, lore} from storage nullhaven:temp to the held wand via a temp item entity
+# Preserves custom_data.nullhaven_region and any renames
+summon minecraft:item ~ ~ ~ {Item:{id:"minecraft:stone",count:1},PickupDelay:32767s,Invulnerable:1b,NoGravity:1b,Tags:["nullhaven.mode_edit"]}
+execute if items entity @s weapon.mainhand minecraft:netherite_pickaxe[minecraft:consumable={consume_seconds:65432.0f,animation:"none",has_consume_particles:false}] run item replace entity @e[tag=nullhaven.mode_edit,limit=1] container.0 from entity @s weapon.mainhand
+execute unless items entity @s weapon.mainhand minecraft:netherite_pickaxe[minecraft:consumable={consume_seconds:65432.0f,animation:"none",has_consume_particles:false}] run item replace entity @e[tag=nullhaven.mode_edit,limit=1] container.0 from entity @s weapon.offhand
+
+$data modify entity @e[tag=nullhaven.mode_edit,limit=1] Item.components."minecraft:enchantments" set value $(enchantments)
+$data modify entity @e[tag=nullhaven.mode_edit,limit=1] Item.components."minecraft:lore" set value $(lore)
+execute unless data entity @e[tag=nullhaven.mode_edit,limit=1] Item.components."minecraft:custom_data".nullhaven_region run data modify entity @e[tag=nullhaven.mode_edit,limit=1] Item.components."minecraft:custom_data".nullhaven_region set value 0
+
+execute if items entity @s weapon.mainhand minecraft:netherite_pickaxe[minecraft:consumable={consume_seconds:65432.0f,animation:"none",has_consume_particles:false}] run item replace entity @s weapon.mainhand from entity @e[tag=nullhaven.mode_edit,limit=1] container.0
+execute unless items entity @s weapon.mainhand minecraft:netherite_pickaxe[minecraft:consumable={consume_seconds:65432.0f,animation:"none",has_consume_particles:false}] run item replace entity @s weapon.offhand from entity @e[tag=nullhaven.mode_edit,limit=1] container.0
+kill @e[tag=nullhaven.mode_edit]
+return 1

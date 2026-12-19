@@ -1,9 +1,8 @@
 execute if score @s nullhaven.cd matches 1.. run return 0
 execute if entity @s[tag=nullhaven.portal_lock] run return 0
 
-# Read the region bound to the portal marker under this entity (default 0 for legacy portals)
-data modify storage nullhaven:temp wand_region set value {region: 0}
-execute at @s as @e[type=marker,tag=nullhaven.portal,distance=..2,limit=1,sort=nearest] if data entity @s data.region run data modify storage nullhaven:temp wand_region.region set from entity @s data.region
+# Receive the region directly from the portal marker being ticked
+$data modify storage nullhaven:temp wand_region set value {region: $(region)}
 
 # Lock until the entity steps away from all portals, preventing infinite portal loops
 tag @s add nullhaven.portal_lock

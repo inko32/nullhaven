@@ -9,8 +9,8 @@
           "mainhand": {
             "items": "minecraft:netherite_pickaxe",
             "predicates": {
-              "minecraft:custom_data": {
-                "nullhaven_wand": true
+              "minecraft:consumable": {
+                "consume_seconds": 65432.0
               }
             }
           }
@@ -25,8 +25,8 @@
           "offhand": {
             "items": "minecraft:netherite_pickaxe",
             "predicates": {
-              "minecraft:custom_data": {
-                "nullhaven_wand": true
+              "minecraft:consumable": {
+                "consume_seconds": 65432.0
               }
             }
           }

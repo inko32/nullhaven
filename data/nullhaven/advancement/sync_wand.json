@@ -1,7 +1,19 @@
 {
   "criteria": {
     "inventory_changed": {
-      "trigger": "minecraft:inventory_changed"
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#nullhaven:teleport_tools",
+            "predicates": {
+              "minecraft:consumable": {
+                "consume_seconds": 65432.0
+              }
+            }
+          }
+        ]
+      }
     }
   },
   "rewards": {

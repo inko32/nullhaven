@@ -7,14 +7,7 @@ execute unless data entity @s data.nullhaven_anchor.Dimension run data modify en
 data modify entity @s data.nullhaven_anchor.Pos set from entity @s Pos
 
 # Travel to the wand/portal region (default 0)
-execute unless data storage nullhaven:temp wand_region.region run data modify storage nullhaven:temp wand_region set value {region: 0}
-execute store result score #wand_region nullhaven.temp run data get storage nullhaven:temp wand_region.region
-execute if score #wand_region nullhaven.temp matches ..-1 run scoreboard players set #wand_region nullhaven.temp 0
-scoreboard players operation #region_x nullhaven.temp = #wand_region nullhaven.temp
-scoreboard players operation #region_x nullhaven.temp *= #5120 nullhaven.temp
-data remove storage nullhaven:temp region_pos
-execute store result storage nullhaven:temp region_pos.x int 1 run scoreboard players get #region_x nullhaven.temp
-function nullhaven:teleport/arrive_region with storage nullhaven:temp region_pos
+function nullhaven:teleport/go_to_wand_region
 
 scoreboard players set @s nullhaven.cd 60
 title @a[distance=..10] actionbar [{"text":"Sent target entity to Nullhaven (Region ","color":"light_purple"},{"score":{"name":"#wand_region","objective":"nullhaven.temp"},"color":"gold"},{"text":")","color":"light_purple"}]

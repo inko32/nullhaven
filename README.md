@@ -38,9 +38,9 @@ Place `nullhaven` in the server's `world/datapacks/` directory, then restart the
 * **Default Stats**: Efficiency 64, Fortune 66, Looting 10, Unbreakable, +12 Attack Damage, 2.5 Attack Speed (enchantment, Unbreakable, and attribute modifier tooltips are hidden).
 * **Keeps on Death**: Even with `keepInventory` set to `false`, any Null Wand carried in your inventory is automatically preserved on death and restored upon respawning (including its region and Fortune/Silk Touch mode). Wands stored in chests or dropped before dying are not restored.
 * **Multiplayer Regions**:
-  * Each wand carries a `region` tag. Crafting a new wand allocates the next region number (0, 1, 2, ...) and binds the player's first region to their UUID.
+  * Each wand carries a `nullhaven_region` tag (stored in `minecraft:custom_data`). Crafting a new wand allocates the next region number (0, 1, 2, ...) and binds the player's first region to their UUID.
   * Region `r` maps to a 16×16 barrier platform starting at `(r×5120, 64, 0)` (arrival at `r×5120+3.5, 66, 3.5`), generated/repaired on demand upon arrival rather than at world creation.
-  * Destinations are determined by the **`region` tag on the wand in hand (or the stepped-on portal)**, not the user's UUID (e.g., Player 1 using a `region=2` wand or activating a portal with it travels to region 2). Toggling enchantment modes preserves the `region` tag.
+  * Destinations are determined by the **`nullhaven_region` tag on the wand in hand (or the stepped-on portal)**, not the user's UUID (e.g., Player 1 using a `nullhaven_region=2` wand or activating a portal with it travels to region 2). Toggling enchantment modes preserves the `nullhaven_region` tag.
 * **All-in-One Tool**: Mining, enchantment toggling, cross-dimensional teleportation, and portal activation in a single item.
 
 ---
@@ -107,7 +107,7 @@ nullhaven/
 
 | Command | Effect |
 | --- | --- |
-| `/function nullhaven:set_wand_region {region: N}` | Sets the held wand's `region` tag to `N` (also binds the player's UUID if unbound; advances the global counter if `N` is larger). |
+| `/function nullhaven:set_wand_region {region: N}` | Sets the held wand's `nullhaven_region` tag to `N` (also binds the player's UUID if unbound; advances the global counter if `N` is larger). |
 | `/function nullhaven:set_uuid_region {region: N}` | Binds the executing player's UUID to region `N`. |
 | `/function nullhaven:give_wand` | Gives a wand for the player's UUID-bound region (allocating one if unbound). |
 
@@ -119,7 +119,7 @@ nullhaven/
 3. **Entity Custom Data**: In 26.x, the entity serialization key is lowercase `data` (formerly `CustomData`), used to store round-trip anchors for mobs and items.
 4. **Sneak Detection**: Uses `entity_properties` under `minecraft:type_specific/player -> input -> sneak`.
 5. **Jump Detection**: `tick` detects a ground-initiated jump (`flags.is_on_ground=true` and `input.jump=true`, excluding flying/swimming) and opens a 20-tick grace window; at right-click, `flags` excludes `is_flying` / `is_fall_flying` / `is_swimming` so only actual jumps trigger the buffs.
-6. **New Wand Detection**: Combines the `minecraft:recipe_crafted` advancement trigger with `inventory_changed` to find newly crafted wands lacking a `region` tag and stamps them losslessly via a temporary item entity; destination platforms are generated asynchronously per arriving entity and temporary `forceload` tickets are released immediately, supporting concurrent travel to different regions.
+6. **New Wand Detection**: Combines the `minecraft:recipe_crafted` advancement trigger with `inventory_changed` to find newly crafted wands lacking a `nullhaven_region` tag and stamps them losslessly via a temporary item entity; destination platforms are generated asynchronously per arriving entity and temporary `forceload` tickets are released immediately, supporting concurrent travel to different regions.
 
 ---
 

@@ -1,1 +1,1 @@
-execute positioned 0 255 0 run function nullhaven:teleport/find_end_spawn
+execute positioned 0 255 0 run function nullhaven:teleport/find_dim_spawn {fallback: "nullhaven:teleport/fallback_overworld"}

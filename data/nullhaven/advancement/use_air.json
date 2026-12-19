@@ -6,8 +6,8 @@
         "item": {
           "items": "#nullhaven:teleport_tools",
           "predicates": {
-            "minecraft:custom_data": {
-              "nullhaven_wand": true
+            "minecraft:consumable": {
+              "consume_seconds": 65432.0
             }
           }
         }

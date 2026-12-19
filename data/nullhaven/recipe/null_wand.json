@@ -61,9 +61,6 @@
           "italic": false
         }
       ],
-      "minecraft:custom_data": {
-        "nullhaven_wand": true
-      },
       "minecraft:enchantments": {
         "minecraft:efficiency": 64,
         "minecraft:fortune": 66,
@@ -95,7 +92,7 @@
         ]
       },
       "minecraft:consumable": {
-        "consume_seconds": 72000.0,
+        "consume_seconds": 65432.0,
         "animation": "none",
         "has_consume_particles": false
       },
