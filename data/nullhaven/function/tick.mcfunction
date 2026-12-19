@@ -12,3 +12,11 @@ execute as @e[type=!player,tag=nullhaven.portal_lock] at @s unless entity @e[typ
 
 # Run portal checks (block integrity, entity stepping, particles)
 execute as @e[type=marker,tag=nullhaven.portal] at @s run function nullhaven:portal/tick
+
+# Keep Null Wands across death even when keepInventory is false
+execute as @a[scores={nullhaven.death=1..}] at @s run function nullhaven:wand/on_death
+execute as @a[scores={nullhaven.wand_restore=1..}] at @s run function nullhaven:wand/try_restore
+execute as @a[predicate=nullhaven:every_4_ticks] run function nullhaven:wand/backup
+
+# Generate/repair the 16x16 barrier platform for each visited region once its chunk loads
+function nullhaven:teleport/process_platform_queue

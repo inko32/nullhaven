@@ -1,1 +1,9 @@
-give @s minecraft:netherite_pickaxe[minecraft:custom_name={text:"Null Wand",color:"gold",italic:false},minecraft:lore=[{text:"Mode: Fortune",color:"gold",italic:false},{text:"Right-click: Toggle Fortune / Silk Touch",color:"gray",italic:false},{text:"Jump + Right-click: Night Vision & Regeneration (8m)",color:"gray",italic:false},{text:"Sneak + Right-click: Enter / Exit Nullhaven",color:"gray",italic:false},{text:"Sneak + Right-click Entity: Teleport Entity",color:"gray",italic:false},{text:"Right-click Light Weighted Pressure Plate: Activate Portal",color:"gray",italic:false}],minecraft:custom_data={nullhaven_wand:true},minecraft:enchantments={"minecraft:efficiency":64,"minecraft:fortune":66},minecraft:enchantment_glint_override=true,minecraft:unbreakable={},minecraft:tooltip_display={hidden_components:["minecraft:enchantments","minecraft:unbreakable"]},minecraft:consumable={consume_seconds:72000.0,animation:"none",has_consume_particles:false},minecraft:use_cooldown={seconds:0.5}]
+# Gives a Null Wand bound to the player's UUID region (allocating a new region if they have none yet)
+data remove storage nullhaven:temp region_bind
+data modify storage nullhaven:temp region_bind.UUID set from entity @s UUID
+data remove storage nullhaven:temp uuid_region
+function nullhaven:storage/read_uuid_region with storage nullhaven:temp region_bind
+
+execute unless data storage nullhaven:temp uuid_region.region run function nullhaven:storage/allocate_uuid_region
+execute unless data storage nullhaven:temp uuid_region.region run data modify storage nullhaven:temp uuid_region set from storage nullhaven:temp region_bind
+function nullhaven:wand/give_region_wand with storage nullhaven:temp uuid_region

@@ -6,15 +6,16 @@ execute if predicate nullhaven:in_end run data modify entity @s data.nullhaven_a
 execute unless data entity @s data.nullhaven_anchor.Dimension run data modify entity @s data.nullhaven_anchor.Dimension set value "minecraft:overworld"
 data modify entity @s data.nullhaven_anchor.Pos set from entity @s Pos
 
-# Ensure spawn chunks are loading before the async cross-dimension teleport
-execute in nullhaven:void unless loaded 0 64 0 run forceload add 0 0
-execute in nullhaven:void run tp @s 3.5 66 3.5
-
-function nullhaven:teleport/ensure_platform
-execute in nullhaven:void if entity @e[type=marker,tag=nullhaven.portal,distance=..1.2] run tp @s 12.5 66 12.5
+# Travel to the wand/portal region (default 0)
+execute unless data storage nullhaven:temp wand_region.region run data modify storage nullhaven:temp wand_region set value {region: 0}
+execute store result score #wand_region nullhaven.temp run data get storage nullhaven:temp wand_region.region
+execute if score #wand_region nullhaven.temp matches ..-1 run scoreboard players set #wand_region nullhaven.temp 0
+scoreboard players operation #region_x nullhaven.temp = #wand_region nullhaven.temp
+scoreboard players operation #region_x nullhaven.temp *= #5120 nullhaven.temp
+data remove storage nullhaven:temp region_pos
+execute store result storage nullhaven:temp region_pos.x int 1 run scoreboard players get #region_x nullhaven.temp
+function nullhaven:teleport/arrive_region with storage nullhaven:temp region_pos
 
 scoreboard players set @s nullhaven.cd 60
-particle minecraft:reverse_portal 3.5 67 3.5 0.2 0.3 0.2 0.05 20 force
-playsound minecraft:entity.enderman.teleport player @a[distance=..16] ~ ~ ~ 0.8 1.2
-title @a[distance=..10] actionbar {"text":"Sent target entity to Nullhaven","color":"light_purple"}
+title @a[distance=..10] actionbar [{"text":"Sent target entity to Nullhaven (Region ","color":"light_purple"},{"score":{"name":"#wand_region","objective":"nullhaven.temp"},"color":"gold"},{"text":")","color":"light_purple"}]
 return 1

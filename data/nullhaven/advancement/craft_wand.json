@@ -1,0 +1,13 @@
+{
+  "criteria": {
+    "craft": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "nullhaven:null_wand"
+      }
+    }
+  },
+  "rewards": {
+    "function": "nullhaven:wand/on_craft_wand"
+  }
+}

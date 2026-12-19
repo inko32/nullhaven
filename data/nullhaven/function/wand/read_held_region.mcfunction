@@ -1,0 +1,4 @@
+# Reads the region tag of the wand in mainhand (or offhand) into storage nullhaven:temp wand_region; defaults to 0
+data modify storage nullhaven:temp wand_region set value {region: 0}
+execute if data entity @s SelectedItem.components."minecraft:custom_data".nullhaven_wand if data entity @s SelectedItem.components."minecraft:custom_data".region run data modify storage nullhaven:temp wand_region.region set from entity @s SelectedItem.components."minecraft:custom_data".region
+execute unless data entity @s SelectedItem.components."minecraft:custom_data".nullhaven_wand if data entity @s Inventory[{Slot:40b,components:{"minecraft:custom_data":{nullhaven_wand:true}}}].components."minecraft:custom_data".region run data modify storage nullhaven:temp wand_region.region set from entity @s Inventory[{Slot:40b}].components."minecraft:custom_data".region

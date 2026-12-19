@@ -36,6 +36,11 @@
 
 * 管理员可直接输入 `/function nullhaven:give_wand` 获取。
 * **默认属性**：效率 64、时运 66、不可破坏（效率与不可破坏的提示已隐藏）。
+* **死亡保留**：即使世界规则为死亡掉落（`keepInventory=false`），背包中携带的 Null Wand 也会在死亡时自动保留并在重生后原样返还（含当前 Region 编号与时运/精准采集模式）；已存入箱子或提前丢弃的魔杖不会触发返还。
+* **多玩家独立区域（Region）**：
+  * 每把魔杖都带有 `region` 标签。每次合成新魔杖会自动分配递增的编号（0、1、2…），并将首个区域绑定到玩家 UUID。
+  * 区域 `r` 对应 Nullhaven 内的 `(r×5120, 64, 0)` 起始的 16×16 屏障平台（落点为 `r×5120+3.5, 66, 3.5`），平台仅在传送抵达时按需生成/修复，不会在世界创建时预生成。
+  * 传送目的地始终以**手持魔杖或踩下的传送门所绑定的 `region`** 为准，与使用者本人无关（例如玩家 1 使用 `region=2` 的魔杖或用其激活压力板传送门，都会前往 region 2）。切换附魔模式不会丢失 `region` 标签。
 * **专属能力**：集挖掘、附魔切换、跨维度传送与传送门激活于一体，无需其他道具。
 
 ---
@@ -84,7 +89,7 @@ nullhaven/
 └── data/
     ├── minecraft/tags/function/      # load.json / tick.json 入口
     └── nullhaven/
-        ├── advancement/              # using_item(右键方块/空气) / player_interacted_with_entity(右键实体)
+        ├── advancement/              # using_item(右键) / 实体交互 / inventory_changed(魔杖死亡保留备份)
         ├── dimension/void.json       # 纯空气 Flat 生成器，无结构、无地形
         ├── dimension_type/void.json  # 与主世界天空、时钟及天气完全同步、禁止自然刷怪
         ├── worldgen/biome/void.json  # 空生物生成列表、无降水
@@ -94,9 +99,19 @@ nullhaven/
         └── function/
             ├── wand/                 # 交互分发、附魔切换与视线射线检测
             ├── portal/               # 传送门粒子、踩踏检测、方块破坏自动注销
-            ├── storage/              # 基于 UUID 宏命令匹配的玩家锚点 Storage 存取
+            ├── storage/              # 基于 UUID 宏命令匹配的玩家锚点与魔杖备份 Storage 存取
             └── teleport/             # 跨维度传送、3×3 安全落点搜索、危险区域回退
 ```
+
+### Region 管理指令
+
+| 指令 | 作用 |
+| --- | --- |
+| `/function nullhaven:set_wand_region {region: N}` | 将手持魔杖的 `region` 标签设置为 `N`（若玩家尚未绑定 UUID 区域则一并绑定；若 `N` 大于等于全局计数则同步推进计数器）。 |
+| `/function nullhaven:set_uuid_region {region: N}` | 将当前玩家的 UUID 绑定到指定 region `N`。 |
+| `/function nullhaven:give_wand` | 获取一把绑定到当前玩家 UUID 所属 region 的魔杖（尚未绑定时自动分配）。 |
+
+> 全局递增计数 `next_region` 与 UUID 绑定表 `player_regions` 均持久化保存在 `<存档>/data/nullhaven/command_storage.dat` 中，无需在主世界放置命令方块。
 
 ### 26.x 版本适配要点
 1. **右键空气检测**：利用 1.20.5+ 物品组件 `minecraft:consumable`（0.25s 消耗 + `none` 动画），配合 `minecraft:using_item` 进度触发器实现，无需依赖胡萝卜钓竿或 MOD。
@@ -104,6 +119,7 @@ nullhaven/
 3. **实体自定义数据**：26.x 实体序列化键为小写 `data`（旧版为 `CustomData`），用于记录生物/物品的往返锚点。
 4. **潜行判定**：使用 `entity_properties` 下的 `minecraft:type_specific/player -> input -> sneak`。
 5. **跳跃判定**：`tick` 中检测地面起跳（`flags.is_on_ground=true` 且 `input.jump=true`，排除飞行/游泳）并记录 20 tick 腾空窗口，右键时通过 `flags` 排除 `is_flying` / `is_fall_flying` / `is_swimming`，确保仅跳跃时触发增益。
+6. **新魔杖识别**：利用 `minecraft:recipe_crafted` 进度触发器结合 `inventory_changed` 扫描缺少 `region` 标签的新合成魔杖，通过临时物品实体无损写入 `custom_data.region`；跨维度抵达目标区域后按实体队列异步生成平台并释放临时 `forceload`，支持多人同时前往不同区域。
 
 ---
 

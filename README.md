@@ -36,6 +36,11 @@ Place `nullhaven` in the server's `world/datapacks/` directory, then restart the
 
 * Admins can also run `/function nullhaven:give_wand` to obtain it directly.
 * **Default Stats**: Efficiency 64, Fortune 66, Unbreakable (Efficiency and Unbreakable tooltips are hidden).
+* **Keeps on Death**: Even with `keepInventory` set to `false`, any Null Wand carried in your inventory is automatically preserved on death and restored upon respawning (including its region and Fortune/Silk Touch mode). Wands stored in chests or dropped before dying are not restored.
+* **Multiplayer Regions**:
+  * Each wand carries a `region` tag. Crafting a new wand allocates the next region number (0, 1, 2, ...) and binds the player's first region to their UUID.
+  * Region `r` maps to a 16×16 barrier platform starting at `(r×5120, 64, 0)` (arrival at `r×5120+3.5, 66, 3.5`), generated/repaired on demand upon arrival rather than at world creation.
+  * Destinations are determined by the **`region` tag on the wand in hand (or the stepped-on portal)**, not the user's UUID (e.g., Player 1 using a `region=2` wand or activating a portal with it travels to region 2). Toggling enchantment modes preserves the `region` tag.
 * **All-in-One Tool**: Mining, enchantment toggling, cross-dimensional teleportation, and portal activation in a single item.
 
 ---
@@ -84,7 +89,7 @@ nullhaven/
 └── data/
     ├── minecraft/tags/function/      # load.json / tick.json entry points
     └── nullhaven/
-        ├── advancement/              # using_item (right-click block/air) / player_interacted_with_entity
+        ├── advancement/              # using_item (right-click) / entity interaction / inventory_changed (wand backup)
         ├── dimension/void.json       # Pure-air flat generator, no structures or terrain
         ├── dimension_type/void.json  # Synced sky, clock, and weather with Overworld; no natural spawns
         ├── worldgen/biome/void.json  # Empty mob spawn list, no precipitation
@@ -94,9 +99,19 @@ nullhaven/
         └── function/
             ├── wand/                 # Interaction dispatch, mode toggling, and raycast checks
             ├── portal/               # Portal particles, step detection, and block-break cleanup
-            ├── storage/              # UUID-matched player anchor storage via macro commands
+            ├── storage/              # UUID-matched player anchor & wand backup storage via macro commands
             └── teleport/             # Cross-dimensional teleport, 3×3 safe-spot search, and fallback
 ```
+
+### Region Management Commands
+
+| Command | Effect |
+| --- | --- |
+| `/function nullhaven:set_wand_region {region: N}` | Sets the held wand's `region` tag to `N` (also binds the player's UUID if unbound; advances the global counter if `N` is larger). |
+| `/function nullhaven:set_uuid_region {region: N}` | Binds the executing player's UUID to region `N`. |
+| `/function nullhaven:give_wand` | Gives a wand for the player's UUID-bound region (allocating one if unbound). |
+
+> The global `next_region` counter and `player_regions` UUID bindings are persisted in `<save>/data/nullhaven/command_storage.dat`—no command block at world spawn is needed.
 
 ### 26.x Compatibility Notes
 1. **Right-Click Air Detection**: Uses the 1.20.5+ `minecraft:consumable` item component (0.25s consumption + `none` animation) combined with the `minecraft:using_item` advancement trigger—no carrot on a stick or mods needed.
@@ -104,6 +119,7 @@ nullhaven/
 3. **Entity Custom Data**: In 26.x, the entity serialization key is lowercase `data` (formerly `CustomData`), used to store round-trip anchors for mobs and items.
 4. **Sneak Detection**: Uses `entity_properties` under `minecraft:type_specific/player -> input -> sneak`.
 5. **Jump Detection**: `tick` detects a ground-initiated jump (`flags.is_on_ground=true` and `input.jump=true`, excluding flying/swimming) and opens a 20-tick grace window; at right-click, `flags` excludes `is_flying` / `is_fall_flying` / `is_swimming` so only actual jumps trigger the buffs.
+6. **New Wand Detection**: Combines the `minecraft:recipe_crafted` advancement trigger with `inventory_changed` to find newly crafted wands lacking a `region` tag and stamps them losslessly via a temporary item entity; destination platforms are generated asynchronously per arriving entity and temporary `forceload` tickets are released immediately, supporting concurrent travel to different regions.
 
 ---
 
