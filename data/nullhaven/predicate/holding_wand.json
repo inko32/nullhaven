@@ -10,7 +10,9 @@
             "items": "minecraft:netherite_pickaxe",
             "predicates": {
               "minecraft:consumable": {
-                "consume_seconds": 65432.0
+                "consume_seconds": 65432.0,
+                "animation": "none",
+                "has_consume_particles": false
               }
             }
           }
@@ -26,7 +28,9 @@
             "items": "minecraft:netherite_pickaxe",
             "predicates": {
               "minecraft:consumable": {
-                "consume_seconds": 65432.0
+                "consume_seconds": 65432.0,
+                "animation": "none",
+                "has_consume_particles": false
               }
             }
           }
