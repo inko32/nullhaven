@@ -35,7 +35,7 @@ Place `nullhaven` in the server's `world/datapacks/` directory, then restart the
 | Stick | Diamond |
 
 * Admins can also run `/function nullhaven:give_wand` to obtain it directly.
-* **Default Stats**: Efficiency 64, Fortune 66, Unbreakable (Efficiency and Unbreakable tooltips are hidden).
+* **Default Stats**: Efficiency 64, Fortune 66, Looting 10, Unbreakable, +12 Attack Damage, 2.5 Attack Speed (enchantment, Unbreakable, and attribute modifier tooltips are hidden).
 * **Keeps on Death**: Even with `keepInventory` set to `false`, any Null Wand carried in your inventory is automatically preserved on death and restored upon respawning (including its region and Fortune/Silk Touch mode). Wands stored in chests or dropped before dying are not restored.
 * **Multiplayer Regions**:
   * Each wand carries a `region` tag. Crafting a new wand allocates the next region number (0, 1, 2, ...) and binds the player's first region to their UUID.

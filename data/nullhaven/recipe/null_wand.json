@@ -21,33 +21,43 @@
       },
       "minecraft:lore": [
         {
-          "text": "Mode: Fortune",
-          "color": "gold",
-          "italic": false
+          "text": "R: Toggle ",
+          "color": "gray",
+          "italic": false,
+          "extra": [
+            {
+              "text": "Fortune",
+              "color": "gold"
+            },
+            {
+              "text": "/Silk-touch",
+              "color": "gray"
+            }
+          ]
         },
         {
-          "text": "Right-click: Toggle Fortune / Silk Touch",
+          "text": "Jump+R: Night Vision & Health",
           "color": "gray",
           "italic": false
         },
         {
-          "text": "Jump + Right-click: Night Vision & Regeneration (8m)",
+          "text": "Sneak+R: Enter / Exit Nullhaven",
           "color": "gray",
           "italic": false
         },
         {
-          "text": "Sneak + Right-click: Enter / Exit Nullhaven",
+          "text": "Sneak+R Entity: Teleport Entity",
           "color": "gray",
           "italic": false
         },
         {
-          "text": "Sneak + Right-click Entity: Teleport Entity",
+          "text": "R LW Pressure Plate: Make Portal",
           "color": "gray",
           "italic": false
         },
         {
-          "text": "Right-click Light Weighted Pressure Plate: Activate Portal",
-          "color": "gray",
+          "text": "R - Right Click",
+          "color": "dark_gray",
           "italic": false
         }
       ],
@@ -56,14 +66,32 @@
       },
       "minecraft:enchantments": {
         "minecraft:efficiency": 64,
-        "minecraft:fortune": 66
+        "minecraft:fortune": 66,
+        "minecraft:looting": 10
       },
+      "minecraft:attribute_modifiers": [
+        {
+          "type": "minecraft:attack_damage",
+          "id": "nullhaven:wand_attack_damage",
+          "amount": 12.0,
+          "operation": "add_value",
+          "slot": "mainhand"
+        },
+        {
+          "type": "minecraft:attack_speed",
+          "id": "nullhaven:wand_attack_speed",
+          "amount": -1.5,
+          "operation": "add_value",
+          "slot": "mainhand"
+        }
+      ],
       "minecraft:enchantment_glint_override": true,
       "minecraft:unbreakable": {},
       "minecraft:tooltip_display": {
         "hidden_components": [
           "minecraft:enchantments",
-          "minecraft:unbreakable"
+          "minecraft:unbreakable",
+          "minecraft:attribute_modifiers"
         ]
       },
       "minecraft:consumable": {
