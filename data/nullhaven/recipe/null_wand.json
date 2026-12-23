@@ -56,11 +56,29 @@
           "italic": false
         },
         {
-          "text": "R - Right Click",
+          "text": "R - Right Click ",
           "color": "dark_gray",
-          "italic": false
+          "italic": false,
+          "extra": [
+            {
+              "text": "Pickaxe",
+              "color": "green",
+              "italic": false
+            },
+            {
+              "text": " #",
+              "color": "dark_blue",
+              "italic": false
+            },
+            {
+              "text": "?",
+              "color": "dark_blue",
+              "italic": false
+            }
+          ]
         }
       ],
+      "minecraft:item_model": "minecraft:breeze_rod",
       "minecraft:enchantments": {
         "minecraft:efficiency": 64,
         "minecraft:fortune": 66,
