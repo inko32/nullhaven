@@ -11,7 +11,7 @@ execute unless data entity @e[tag=nullhaven.mode_edit,limit=1] Item.components."
 
 # Rebuild the trailing tool line ("R - Right Click <green>Pickaxe</green> <dark_blue>#<n></dark_blue>") from the wand's own region
 data modify entity @e[tag=nullhaven.mode_edit,limit=1] Item.components."minecraft:lore" append value {text:"R - Right Click ",color:"dark_gray",italic:0b,extra:[{text:"Pickaxe",color:"green",italic:0b},{text:" #",color:"dark_blue",italic:0b},{text:"",color:"dark_blue",italic:0b}]}
-data modify entity @e[tag=nullhaven.mode_edit,limit=1] Item.components."minecraft:lore"[-1].extra[2].text set string from entity @e[tag=nullhaven.mode_edit,limit=1] Item.components."minecraft:custom_data".nullhaven_region
+data modify entity @e[tag=nullhaven.mode_edit,limit=1] Item.components."minecraft:lore"[-1].extra[2].text set string entity @e[tag=nullhaven.mode_edit,limit=1] Item.components."minecraft:custom_data".nullhaven_region
 
 execute if items entity @s weapon.mainhand minecraft:netherite_pickaxe[minecraft:consumable={consume_seconds:65432.0f,animation:"none",has_consume_particles:false}] run item replace entity @s weapon.mainhand from entity @e[tag=nullhaven.mode_edit,limit=1] container.0
 execute unless items entity @s weapon.mainhand minecraft:netherite_pickaxe[minecraft:consumable={consume_seconds:65432.0f,animation:"none",has_consume_particles:false}] run item replace entity @s weapon.offhand from entity @e[tag=nullhaven.mode_edit,limit=1] container.0

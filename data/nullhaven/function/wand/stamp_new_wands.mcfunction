@@ -1,4 +1,4 @@
-# Newly crafted wands (or legacy wands) lack custom_data.nullhaven_region; assign each a fresh region
+# Newly crafted wands (or legacy wands) lack custom_data.nullhaven_region; stamp each with the player's region (allocating one if unbound)
 execute unless data entity @s Inventory[{components:{"minecraft:consumable":{consume_seconds:65432.0f}}}] run return 0
 execute if data entity @s Inventory[{Slot:0b,components:{"minecraft:consumable":{consume_seconds:65432.0f}}}] unless data entity @s Inventory[{Slot:0b}].components."minecraft:custom_data".nullhaven_region run function nullhaven:wand/stamp_one_slot {slot: "hotbar.0"}
 execute if data entity @s Inventory[{Slot:1b,components:{"minecraft:consumable":{consume_seconds:65432.0f}}}] unless data entity @s Inventory[{Slot:1b}].components."minecraft:custom_data".nullhaven_region run function nullhaven:wand/stamp_one_slot {slot: "hotbar.1"}

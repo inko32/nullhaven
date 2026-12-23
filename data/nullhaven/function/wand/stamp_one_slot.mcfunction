@@ -1,7 +1,11 @@
-# Allocate a fresh region for a newly crafted wand
-execute store result score #set_region nullhaven.temp run data get storage nullhaven:data next_region
-function nullhaven:region/advance_counter
-function nullhaven:region/bind_if_unbound
+# Stamp a newly crafted wand with the player's region, allocating a fresh one only if unbound
+data remove storage nullhaven:temp region_bind
+data modify storage nullhaven:temp region_bind.UUID set from entity @s UUID
+data remove storage nullhaven:temp uuid_region
+function nullhaven:storage/read_uuid_region with storage nullhaven:temp region_bind
+execute unless data storage nullhaven:temp uuid_region.region run function nullhaven:storage/allocate_uuid_region
+execute unless data storage nullhaven:temp uuid_region.region run data modify storage nullhaven:temp uuid_region set from storage nullhaven:temp region_bind
+execute store result score #set_region nullhaven.temp run data get storage nullhaven:temp uuid_region.region
 
 data remove storage nullhaven:temp stamp_call
 $data modify storage nullhaven:temp stamp_call.slot set value "$(slot)"
