@@ -2,8 +2,9 @@
 execute store result score #set_region nullhaven.temp run data get storage nullhaven:temp wand_region.region
 function nullhaven:region/bind_if_unbound
 
-# Record current location as the return anchor
-function nullhaven:storage/save_anchor
+# Record current location as the return anchor. When already inside the void this is a
+# cross-region shift, so skip saving to keep the original overworld/nether/end anchor.
+execute unless predicate nullhaven:in_void run function nullhaven:storage/save_anchor
 
 # Compute platform origin X = region * 5120 and arrive at that region
 function nullhaven:teleport/go_to_wand_region

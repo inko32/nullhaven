@@ -1,0 +1,43 @@
+{
+  "criteria": {
+    "attack": {
+      "trigger": "minecraft:player_hurt_entity",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:type_specific/player": {
+              "input": {
+                "sneak": true
+              }
+            },
+            "minecraft:equipment": {
+              "mainhand": {
+                "items": "minecraft:netherite_pickaxe",
+                "predicates": {
+                  "minecraft:consumable": {
+                    "consume_seconds": 65432.0,
+                    "animation": "none",
+                    "has_consume_particles": false
+                  },
+                  "minecraft:enchantments": [
+                    {
+                      "enchantments": "minecraft:silk_touch",
+                      "levels": {
+                        "min": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "nullhaven:wand/on_sneak_attack"
+  }
+}

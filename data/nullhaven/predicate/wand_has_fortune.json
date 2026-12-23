@@ -7,7 +7,13 @@
       "predicate": {
         "minecraft:equipment": {
           "mainhand": {
+            "items": "minecraft:netherite_pickaxe",
             "predicates": {
+              "minecraft:consumable": {
+                "consume_seconds": 65432.0,
+                "animation": "none",
+                "has_consume_particles": false
+              },
               "minecraft:enchantments": [
                 {
                   "enchantments": "minecraft:fortune",
@@ -27,7 +33,13 @@
       "predicate": {
         "minecraft:equipment": {
           "offhand": {
+            "items": "minecraft:netherite_pickaxe",
             "predicates": {
+              "minecraft:consumable": {
+                "consume_seconds": 65432.0,
+                "animation": "none",
+                "has_consume_particles": false
+              },
               "minecraft:enchantments": [
                 {
                   "enchantments": "minecraft:fortune",

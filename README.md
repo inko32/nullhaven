@@ -5,6 +5,8 @@
 A pure **Minecraft Java 26.3 ~ 26.4.1** datapack (no mods or client extensions required).
 Store your builds, items, and mobs in a dedicated void dimension (`nullhaven:void`) that can be carried across worlds.
 
+> 📖 Full internal function reference (every `.mcfunction`, scoreboard, tag and storage layout): [FUNCTIONS.md](FUNCTIONS.md) (简体中文).
+
 ---
 
 ## 1. Installation
@@ -53,9 +55,15 @@ Hold the `Null Wand` to use the following interactions:
 | --- | --- | --- |
 | **Teleport Self** | Sneak + Right-click (air or block) | Saves your current location as a memory anchor and teleports you to Nullhaven `(3.5, 66, 3.5)` (above a 16×16 invisible barrier platform spanning `(0, 64, 0)` to `(15, 64, 15)`). Using it again inside Nullhaven returns you to your anchor. |
 | **Teleport Mob / Item** | Sneak + Right-click target entity | If you are looking at a mob or dropped item within 6 blocks, it is sent to Nullhaven instead of teleporting you. Using it on an entity inside Nullhaven sends it back to **your current memory anchor**. |
+
+**Memory anchor semantics (v1.2)**
+* The anchor is saved automatically **every time you enter Nullhaven** — with the wand (sneak + right-click) or by stepping onto a portal — at the exact position you stand at that moment.
+* The anchor is **persistent**: returning never consumes it, so every return lands where you last entered Nullhaven from.
+* Cross-region moves inside the void (wand stamped with another region, or a different-region void portal) never touch the anchor. |
 | **Create Portal** | Right-click a **Light Weighted Pressure Plate** with the wand | Activates the pressure plate as a Nullhaven portal, spawning a bound Marker entity and golden particles. |
 | **Toggle Enchantment** | Right-click with `Null Wand` (not sneaking) | Switches between Fortune and Silk Touch modes. |
 | **Void Blessing** | Right-click while airborne after jumping from the ground (not sneaking) | Grants 8 minutes of Night Vision and Regeneration V. Does not trigger from creative flight, elytra gliding, swimming, or simply walking off a ledge. |
+| **Persistence Smash** | **Sneak + Left-click** a mob while the wand is in **Silk Touch** mode | The hit deals only 1 damage (Silk Touch mode is the capture profile), then the mob becomes `PersistenceRequired:1b` (never despawns) + `Invulnerable:1b` (immune to all damage except void/`/kill`). If the mob is currently a baby (negative `Age`), growth is frozen with `Age:-32768` so it stays a baby; adults keep their age. Fortune mode deals full damage, so left-click stays a normal attack. |
 | **Use Portal** | Step onto an activated pressure plate (player, mob, or item) | Automatically triggers cross-dimensional teleportation (does not re-trigger until you step off the portal). |
 | **Remove Portal** | Break or mine the pressure plate | Automatically removes the bound Marker entity and particle effects. |
 
@@ -73,7 +81,7 @@ All Nullhaven terrain and builds are stored in a separate directory:
 2. Close both worlds, then copy and replace the entire `dimensions/nullhaven/void/` folder from the old save into the new one.
 3. Enter the new world—all your Nullhaven builds and items will be intact.
 
-> Note: Player return anchors are stored separately in `<save>/data/nullhaven/command_storage.dat` and are not migrated with the dimension folder. Using the wand to enter Nullhaven for the first time in a new world automatically records a new anchor; stepping onto an old portal without an anchor safely falls back to the new world's Overworld spawn area.
+> Note: Player return anchors are stored separately in `<save>/data/nullhaven/command_storage.dat` and are not migrated with the dimension folder. The anchor is re-saved on every entry, so after moving to a new world it refreshes automatically the next time you enter Nullhaven.
 
 **Safe Return Protection**:
 * When leaving Nullhaven, the system searches a 3×3 area around your memory anchor for solid footing free of suffocation, lava, and fire hazards.
@@ -92,7 +100,7 @@ nullhaven/
         ├── advancement/              # using_item (right-click) / entity interaction / inventory_changed (wand backup)
         ├── dimension/void.json       # Pure-air flat generator, no structures or terrain
         ├── dimension_type/void.json  # Synced sky, clock, and weather with Overworld; no natural spawns
-        ├── worldgen/biome/void.json  # Empty mob spawn list, no precipitation
+        ├── worldgen/biome/void.json  # Empty mob spawn list, Overworld-like rain during storms
         ├── recipe/null_wand.json     # Wand recipe (uses consumable component for right-click air detection)
         ├── predicate/                # Sneaking (input.sneak), holding wand, and dimension checks
         ├── tags/                     # Portal blocks, unsafe blocks, and ignored entity tags
@@ -107,8 +115,12 @@ nullhaven/
 
 | Command | Effect |
 | --- | --- |
-| `/function nullhaven:set_wand_region {region: N}` | Sets the held wand's `nullhaven_region` tag to `N` (also binds the player's UUID if unbound; advances the global counter if `N` is larger). |
+| `/function nullhaven:set_wand_region {region: N}` | Sets the held wand's `nullhaven_region` tag to `N` (also binds the player's UUID if unbound; advances the global counter if `N` is larger). Negative values are clamped to `0`. |
 | `/function nullhaven:set_uuid_region {region: N}` | Binds the executing player's UUID to region `N`. |
+| `/function nullhaven:set_user_region {region: N, user: "name"}` | Binds that user's UUID to region `N` (works for offline players known to the server; resolves the name instantly if they are online, otherwise via the server's user history). Works from the console. |
+| `/data modify storage nullhaven:temp appearance_arg.item set value "minecraft:blaze_rod"`, then `/function nullhaven:set_wand_appearance` | Restyles the held wand to use another item's model (stored in its `item_model` component; survives mode toggles, region edits and death restore). |
+| Same, but also set `appearance_arg.target`, then `/function nullhaven:set_wand_appearance_target` | Same, for every matched entity's held wand (works from the console). |
+| `/function nullhaven:set_wand_region_target {region: N, target: "@a"}` | Stamps region `N` onto every matched entity's held wand and binds their UUIDs if unbound (works from the console). |
 | `/function nullhaven:give_wand` | Gives a wand for the player's UUID-bound region (allocating one if unbound). |
 
 > The global `next_region` counter and `player_regions` UUID bindings are persisted in `<save>/data/nullhaven/command_storage.dat`—no command block at world spawn is needed.

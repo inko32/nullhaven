@@ -20,3 +20,10 @@ execute as @a[predicate=nullhaven:every_4_ticks] run function nullhaven:wand/bac
 
 # Generate/repair the 16x16 barrier platform for each visited region once its chunk loads
 function nullhaven:teleport/process_platform_queue
+
+# Delayed player returns to their memory anchor (chunk force-load + safe-spot check)
+
+# Delayed entity recalls from the void (chunk force-load + return teleport)
+
+# Offline username resolution for /function nullhaven:set_user_region {user: ...}
+function nullhaven:user/process_queue

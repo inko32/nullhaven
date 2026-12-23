@@ -1,6 +1,7 @@
 # Usage: /function nullhaven:set_wand_region {region: <int>} while holding a Null Wand
 execute unless predicate nullhaven:holding_wand run return run title @s actionbar {"text":"Hold a Null Wand to set its region","color":"red"}
 $scoreboard players set #set_region nullhaven.temp $(region)
+execute if score #set_region nullhaven.temp matches ..-1 run scoreboard players set #set_region nullhaven.temp 0
 
 function nullhaven:region/advance_counter
 function nullhaven:region/bind_if_unbound

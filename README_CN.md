@@ -5,6 +5,8 @@
 基于 **Minecraft Java 26.3 ~ 26.4.1** 的纯数据包（无需任何 Mod / 客户端扩展）。
 将玩家的建筑、物资与生物独立存放在自定义虚空维度 `nullhaven:void` 中，实现跨存档的“随身家园”。
 
+> 📖 全部内部函数参考（每个 `.mcfunction` 的功能、计分板、标签与存储结构）：[FUNCTIONS.md](FUNCTIONS.md)。
+
 ---
 
 ## 一、 安装方法
@@ -53,9 +55,15 @@
 | --- | --- | --- |
 | **传送自己** | 潜行 + 右键（空气或方块） | 记录当前位置为记忆锚点，传送至 Nullhaven `(3.5, 66, 3.5)`（下方两格为从 `(0, 64, 0)` 到 `(15, 64, 15)` 的 16×16 隐形屏障平台）；在 Nullhaven 内再次操作则返回原世界。 |
 | **传送生物 / 掉落物** | 潜行 + 右键目标实体 | 准星指向 6 格内的生物或掉落物时，优先将目标送入 Nullhaven，不会传送自己；在 Nullhaven 内对生物再次操作则将其送回**玩家当前的记忆锚点**。 |
+
+**记忆锚点语义（v1.2）**
+* **每次进入 Nullhaven 都会自动保存锚点**——无论用魔杖（潜行+右键）还是踩传送门——以你传送瞬间站立的精确位置为准，覆盖旧锚点。
+* 锚点**持久保留**：返回时不消耗，每次回来都落在你**最近一次进虚空时的位置**。
+* 虚空内的跨区移动（换区魔杖、跨区传送门）不会改动锚点。 |
 | **创建传送门** | 手持魔杖右键 **轻质测重压力板** | 将压力板激活为 Nullhaven 传送门，生成绑定 Marker 并出现金色粒子。 |
 | **切换附魔模式** | 手持 `Null Wand` 非潜行右键 | 在 Fortune（时运）与 Silk Touch（精准采集）之间切换。 |
 | **虚空祝福** | 从地面跳跃后腾空期间右键（非潜行） | 获得 8 分钟夜视与 8 分钟生命回复 V；创造模式飞行、鞘翅滑翔、游泳或直接走落悬崖不会触发。 |
+| **滞留打击** | **Silk Touch（精准采集）模式下潜行 + 左键**生物 | Silk Touch 模式是捕捉档，只造成 1 点伤害，随后该生物获得 `PersistenceRequired:1b`（永不消失）+ `Invulnerable:1b`（免疫一切伤害，仅虚空伤害与 `/kill` 除外）；若目标当前是幼体（`Age` 为负）才冻结为 `Age:-32768` 保持幼体，成年生物不改动年龄。Fortune（时运）模式保持 13 点满额攻击，左键即原版攻击行为。 |
 | **使用传送门** | 玩家 / 生物 / 掉落物踩上压力板 | 自动触发跨维度传送（离开传送门前不会重复触发）。 |
 | **拆除传送门** | 挖掉或破坏压力板 | 自动清除绑定的 Marker 实体与粒子效果。 |
 
@@ -73,7 +81,7 @@
 2. 关闭两个存档，将旧存档的 `dimensions/nullhaven/void/` 整个复制替换到新存档的对应位置。
 3. 进入新存档，Nullhaven 内所有建筑与物资原封不动。
 
-> 注：玩家的返回锚点独立保存在 `<存档>/data/nullhaven/command_storage.dat` 中，不随维度文件夹迁移。在新世界中首次使用魔杖进入 Nullhaven 即会自动记录新锚点；若直接踩旧传送门返回，则会安全回退至新世界主世界出生点附近。
+> 注：玩家的返回锚点独立保存在 `<存档>/data/nullhaven/command_storage.dat` 中，不随维度文件夹迁移。由于每次进入都会重新保存锚点，迁移到新世界后下次进入即自动刷新。
 
 **安全返回保护**：
 * 离开 Nullhaven 时，系统会搜索记忆锚点附近的 3×3 范围，寻找无窒息、无岩浆/火焰的坚实落脚点。
@@ -92,7 +100,7 @@ nullhaven/
         ├── advancement/              # using_item(右键) / 实体交互 / inventory_changed(魔杖死亡保留备份)
         ├── dimension/void.json       # 纯空气 Flat 生成器，无结构、无地形
         ├── dimension_type/void.json  # 与主世界天空、时钟及天气完全同步、禁止自然刷怪
-        ├── worldgen/biome/void.json  # 空生物生成列表、无降水
+        ├── worldgen/biome/void.json  # 空生物生成列表、风暴时与主世界同步降雨
         ├── recipe/null_wand.json     # 魔杖合成表（含 consumable 组件实现右键空气检测）
         ├── predicate/                # 潜行(input.sneak)、手持魔杖检测、维度位置检测
         ├── tags/                     # 传送门方块、危险方块、忽略实体标签
@@ -107,8 +115,12 @@ nullhaven/
 
 | 指令 | 作用 |
 | --- | --- |
-| `/function nullhaven:set_wand_region {region: N}` | 将手持魔杖的 `nullhaven_region` 标签设置为 `N`（若玩家尚未绑定 UUID 区域则一并绑定；若 `N` 大于等于全局计数则同步推进计数器）。 |
+| `/function nullhaven:set_wand_region {region: N}` | 将手持魔杖的 `nullhaven_region` 标签设置为 `N`（若玩家尚未绑定 UUID 区域则一并绑定；若 `N` 大于等于全局计数则同步推进计数器）。负值会被钳制为 `0`。 |
 | `/function nullhaven:set_uuid_region {region: N}` | 将当前玩家的 UUID 绑定到指定 region `N`。 |
+| `/function nullhaven:set_user_region {region: N, user: "name"}` | 将指定用户的 UUID 绑定到 region `N`（支持已下线的历史玩家：在线时立即解析，否则通过服务器的连接记录解析，最多等待约 4 秒）。控制台可用。 |
+| `/data modify storage nullhaven:temp appearance_arg.item set value "minecraft:blaze_rod"` 然后 `/function nullhaven:set_wand_appearance` | 将手持魔杖的外观改为指定物品的模型（写入 `item_model` 组件，切模式/改 region/死亡恢复均不丢失）。 |
+| 同上先设 `appearance_arg.item` 与 `appearance_arg.target`，再 `/function nullhaven:set_wand_appearance_target` | 同上，作用于选择器匹配实体的手持魔杖（控制台可用）。 |
+| `/function nullhaven:set_wand_region_target {region: N, target: "@a"}` | 给选择器匹配实体的手持魔杖盖章 region `N`，未绑定的 UUID 一并绑定（控制台可用）。 |
 | `/function nullhaven:give_wand` | 获取一把绑定到当前玩家 UUID 所属 region 的魔杖（尚未绑定时自动分配）。 |
 
 > 全局递增计数 `next_region` 与 UUID 绑定表 `player_regions` 均持久化保存在 `<存档>/data/nullhaven/command_storage.dat` 中，无需在主世界放置命令方块。
